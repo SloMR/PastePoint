@@ -1,6 +1,5 @@
 use actix_codec::Framed;
-use actix_test::{TestServer, start};
-use actix_web::{App, web};
+use actix_web::{App, HttpServer, web};
 use awc::{
     BoxedSocket, Client,
     ws::{Codec, Frame, Message},
@@ -12,24 +11,31 @@ use tokio::time::timeout;
 
 pub type Socket = Framed<BoxedSocket, Codec>;
 
-/// Starts an in-process server with the public `/ws` route.
-pub fn init_test_server(auto_join: bool) -> TestServer {
+/// Starts an in-process server with the public `/ws` route and returns its URL.
+pub fn init_test_server(auto_join: bool) -> String {
     let config = ServerConfig::load(Some(auto_join)).expect("Failed to load server configuration");
     let session_manager = web::Data::new(SessionStore::default());
     let config_data = web::Data::new(config);
 
-    start(move || {
+    let server = HttpServer::new(move || {
         App::new()
             .app_data(session_manager.clone())
             .app_data(config_data.clone())
             .service(chat_ws)
     })
+    .workers(1)
+    .bind(("127.0.0.1", 0))
+    .expect("Failed to bind the test server");
+
+    let url = format!("http://{}/ws", server.addrs()[0]);
+    actix_rt::spawn(server.run());
+    url
 }
 
 /// Opens a WebSocket to `/ws`.
-pub async fn connect(srv: &TestServer) -> Socket {
+pub async fn connect(url: &str) -> Socket {
     let (_response, socket) = Client::new()
-        .ws(srv.url("/ws"))
+        .ws(url)
         .connect()
         .await
         .expect("Failed to connect");

@@ -92,6 +92,7 @@ private struct ToastRowView: View {
     }
     .frame(maxWidth: 400)
     .onTapGesture { onDismiss() }
+    .gesture(DragGesture().onEnded { if $0.translation.height < -20 { onDismiss() } })
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
     .accessibilityAction { onDismiss() }

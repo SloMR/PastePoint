@@ -60,17 +60,26 @@ final class ToastPresenter {
 
 // MARK: - Scene Finder
 
-/// Reports the `UIWindowScene` once the view is in the hierarchy.
+/// Reports the `UIWindowScene` once the view is in a window.
 private struct WindowSceneFinder: UIViewRepresentable {
   let onScene: (UIWindowScene) -> Void
 
-  func makeUIView(context _: Context) -> UIView {
-    UIView()
+  func makeUIView(context _: Context) -> SceneFinderView {
+    SceneFinderView()
   }
 
-  func updateUIView(_ uiView: UIView, context _: Context) {
-    if let scene = uiView.window?.windowScene {
-      onScene(scene)
+  func updateUIView(_ uiView: SceneFinderView, context _: Context) {
+    uiView.onScene = onScene
+  }
+}
+
+private final class SceneFinderView: UIView {
+  var onScene: ((UIWindowScene) -> Void)?
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if let scene = window?.windowScene {
+      onScene?(scene)
     }
   }
 }

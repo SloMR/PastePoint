@@ -126,6 +126,7 @@ struct DockedToastView: View {
     }
     .frame(maxWidth: cutout.maxWidth)
     .onTapGesture(perform: retract)
+    .gesture(DragGesture().onEnded { if $0.translation.height < -20 { retract() } })
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
     .accessibilityAction { retract() }
