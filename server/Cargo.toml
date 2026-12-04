@@ -10,7 +10,7 @@ name = "server_bin"
 path = "src/main.rs"
 
 [dependencies]
-actix-web = { version = "4.17.0", features = ["openssl"] }
+actix-web = { version = "4.17.0", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "http2", "unicode", "compat", "ws", "openssl"] }
 actix-ws = "0.4.0"
 actix-http = "3.19.0"
 actix-governor = "0.10.0"
@@ -42,8 +42,7 @@ sentry-actix = "0.49"
 
 [dev-dependencies]
 actix-codec = "0.5.4"
-actix-test = "0.1.5"
-awc = "3.10.0"
+awc = { version = "3.10.0", default-features = false }
 
 [profile.release]
 opt-level = 2   # 3 -> 2 trims LLVM codegen time; negligible runtime cost for a signaling server
